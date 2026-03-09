@@ -5,21 +5,21 @@ const DEMO_CREDENTIALS = {
 };
 
 function checkAuth() {
-    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    const isLoggedIn = sessionStorage.getItem('isLoggedIn');
     if (!isLoggedIn || isLoggedIn !== 'true') {
         window.location.href = 'login.html';
     }
 }
 
 function logout() {
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('username');
+    sessionStorage.removeItem('isLoggedIn');
+    sessionStorage.removeItem('username');
     window.location.href = 'login.html';
 }
 
 if (document.getElementById('loginForm')) {
-    
-    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    // Check if already logged in
+    const isLoggedIn = sessionStorage.getItem('isLoggedIn');
     if (isLoggedIn === 'true') {
         window.location.href = 'index.html';
     }
@@ -33,8 +33,8 @@ if (document.getElementById('loginForm')) {
         const errorText = document.getElementById('errorText');
         
         if (username === DEMO_CREDENTIALS.username && password === DEMO_CREDENTIALS.password) {
-            // localStorage.setItem('isLoggedIn', 'true');
-            // localStorage.setItem('username', username);
+            sessionStorage.setItem('isLoggedIn', 'true');
+            sessionStorage.setItem('username', username);
             
             errorMessage.classList.add('hidden');
             
