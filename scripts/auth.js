@@ -33,8 +33,8 @@ if (document.getElementById('loginForm')) {
         const errorText = document.getElementById('errorText');
         
         if (username === DEMO_CREDENTIALS.username && password === DEMO_CREDENTIALS.password) {
-            localStorage.setItem('isLoggedIn', 'true');
-            localStorage.setItem('username', username);
+            // localStorage.setItem('isLoggedIn', 'true');
+            // localStorage.setItem('username', username);
             
             errorMessage.classList.add('hidden');
             
