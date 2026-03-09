@@ -55,7 +55,6 @@ function createIssueCard(issue) {
         ? issue.description.substring(0, 100) + '...' 
         : issue.description;
     
-    // Status icon from assets folder
     const statusIconSrc = issue.status === 'open' 
         ? './assets/Open-Status.png'
         : './assets/Closed- Status .png';
