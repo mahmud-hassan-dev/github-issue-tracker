@@ -13,70 +13,52 @@ async function openIssueModal(issueId) {
 }
 
 function populateModal(issue) {
+    // Set title
     document.getElementById('modalTitle').textContent = issue.title;
     
-    const topBadgesContainer = document.getElementById('modalTopBadges');
-    const statusBadgeClass = issue.status === 'open' ? 'badge-success' : 'badge-secondary';
+    // Set status badge
+    const statusBadge = document.getElementById('modalStatusBadge');
+    if (issue.status === 'open') {
+        statusBadge.textContent = 'OPENED';
+        statusBadge.className = 'badge bg-green-500 text-white px-4 py-3 font-semibold uppercase';
+    } else {
+        statusBadge.textContent = 'CLOSED';
+        statusBadge.className = 'badge bg-purple-500 text-white px-4 py-3 font-semibold uppercase';
+    }
     
-    let badgesHTML = `<span class="badge ${statusBadgeClass} text-white">${issue.status.toUpperCase()}</span>`;
+    // Set author and date
+    document.getElementById('modalCreatedBy').textContent = issue.author;
+    const date = new Date(issue.createdAt);
+    const formattedDate = date.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    document.getElementById('modalCreatedAt').textContent = formattedDate;
     
-    issue.labels.forEach(label => {
-        const labelClass = getLabelBadgeClass(label);
-        badgesHTML += `<span class="badge ${labelClass}">${label.toUpperCase()}</span>`;
-    });
+    // Set labels using the same function as cards
+    const labelsContainer = document.getElementById('modalLabels');
+    labelsContainer.innerHTML = issue.labels.map(label => getLabelBadge(label)).join('');
     
-    topBadgesContainer.innerHTML = badgesHTML;
-    
+    // Set description
     document.getElementById('modalDescription').textContent = issue.description;
     
+    // Set assignee
     document.getElementById('modalAuthor').textContent = issue.author;
-    document.getElementById('modalCreatedBy').textContent = issue.author;
     
-    const priorityBadgeClass = getPriorityBadgeClass(issue.priority);
+    // Set priority with styling
+    const priorityClass = getModalPriorityBadgeClass(issue.priority);
     document.getElementById('modalPriority').innerHTML = `
-        <span class="badge ${priorityBadgeClass} text-white">${issue.priority.toUpperCase()}</span>
+        <span class="badge ${priorityClass} text-white px-4 py-3 text-sm font-bold uppercase">${issue.priority}</span>
     `;
-    
-    const date = new Date(issue.createdAt);
-    const formattedDate = formatRelativeTime(date);
-    document.getElementById('modalCreatedAt').textContent = formattedDate;
 }
 
-function getLabelBadgeClass(label) {
-    const labelLower = label.toLowerCase();
-    if (labelLower.includes('bug')) return 'badge-error';
-    if (labelLower.includes('help')) return 'badge-warning';
-    if (labelLower.includes('wanted')) return 'badge-warning';
-    if (labelLower.includes('feature')) return 'badge-info';
-    if (labelLower.includes('enhancement')) return 'badge-info';
-    return 'badge-outline';
-}
-
-function getPriorityBadgeClass(priority) {
+function getModalPriorityBadgeClass(priority) {
     switch(priority.toLowerCase()) {
         case 'high':
-            return 'badge-error';
+            return 'bg-red-500 border-none';
         case 'medium':
-            return 'badge-warning';
+            return 'bg-yellow-500 border-none';
         case 'low':
-            return 'badge-info';
+            return 'bg-gray-400 border-none';
         default:
             return 'badge-ghost';
     }
 }
 
-function formatRelativeTime(date) {
-    const now = new Date();
-    const diffMs = now - date;
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    
-    if (diffDays === 0) {
-        return 'today';
-    } else if (diffDays === 1) {
-        return 'yesterday';
-    } else if (diffDays < 30) {
-        return `${diffDays} days ago`;
-    } else {
-        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-}
