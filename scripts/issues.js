@@ -45,33 +45,40 @@ function displayIssues(issues) {
 
 function createIssueCard(issue) {
     const borderClass = issue.status === 'open' ? 'border-t-4 border-green-500' : 'border-t-4 border-purple-500';
-    const statusBadgeClass = issue.status === 'open' ? 'badge-success' : 'badge-secondary';
+    const statusIconBg = issue.status === 'open' ? 'bg-green-50' : 'bg-purple-50';
     const priorityClass = getPriorityBadgeClass(issue.priority);
     
     const date = new Date(issue.createdAt);
-    const formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const formattedDate = date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' });
     
     const description = issue.description.length > 100 
         ? issue.description.substring(0, 100) + '...' 
         : issue.description;
     
+    // Status icon from assets folder
+    const statusIconSrc = issue.status === 'open' 
+        ? './assets/Open-Status.png'
+        : './assets/Closed- Status .png';
+    
     return `
-        <div class="card bg-white shadow-md hover:shadow-xl transition-shadow cursor-pointer ${borderClass} issue-card" data-issue-id="${issue.id}">
+        <div class="card bg-white shadow-md hover:shadow-xl transition-shadow cursor-pointer ${borderClass} issue-card relative" data-issue-id="${issue.id}">
             <div class="card-body p-4">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="w-10 h-10 rounded-full ${statusIconBg} flex items-center justify-center">
+                        <img src="${statusIconSrc}" alt="${issue.status}" class="w-5 h-5" />
+                    </div>
+                    <span class="badge ${priorityClass} text-xs font-semibold uppercase">${issue.priority}</span>
+                </div>
+                
                 <h3 class="card-title text-lg font-bold text-gray-900 mb-2">${issue.title}</h3>
                 <p class="text-sm text-gray-600 mb-4">${description}</p>
                 
-                <div class="flex flex-wrap gap-2 mb-3">
-                    <span class="badge ${statusBadgeClass}">${issue.status}</span>
-                    <span class="badge ${priorityClass}">${issue.priority}</span>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    ${issue.labels.map(label => getLabelBadge(label)).join('')}
                 </div>
                 
-                <div class="flex flex-wrap gap-2 mb-3">
-                    ${issue.labels.map(label => `<span class="badge badge-outline text-xs">${label}</span>`).join('')}
-                </div>
-                
-                <div class="text-xs text-gray-500 mt-2">
-                    <p>By ${issue.author}</p>
+                <div class="text-xs text-gray-500">
+                    <p>#${issue.id} by ${issue.author}</p>
                     <p>${formattedDate}</p>
                 </div>
             </div>
@@ -79,14 +86,39 @@ function createIssueCard(issue) {
     `;
 }
 
+function getLabelBadge(label) {
+    const labelLower = label.toLowerCase();
+    let icon = '';
+    let colorClass = 'badge-outline';
+    
+    if (labelLower.includes('bug')) {
+        icon = '<img src="./assets/BugDroid.png" alt="bug" class="w-4 h-4 inline-block mr-1" />';
+        colorClass = 'bg-red-50 text-red-600 border-red-200';
+    } else if (labelLower.includes('help') || labelLower.includes('wanted')) {
+        icon = '<img src="./assets/Lifebuoy.png" alt="help" class="w-4 h-4 inline-block mr-1" />';
+        colorClass = 'bg-orange-50 text-orange-600 border-orange-200';
+    } else if (labelLower.includes('enhancement') || labelLower.includes('feature')) {
+        icon = '✨ ';
+        colorClass = 'bg-green-50 text-green-600 border-green-200';
+    } else if (labelLower.includes('documentation') || labelLower.includes('docs')) {
+        icon = '📝 ';
+        colorClass = 'bg-blue-50 text-blue-600 border-blue-200';
+    } else if (labelLower.includes('question')) {
+        icon = '❓ ';
+        colorClass = 'bg-purple-50 text-purple-600 border-purple-200';
+    }
+    
+    return `<span class="badge ${colorClass} text-xs font-medium uppercase flex items-center gap-1">${icon}${label}</span>`;
+}
+
 function getPriorityBadgeClass(priority) {
     switch(priority.toLowerCase()) {
         case 'high':
-            return 'badge-error';
+            return 'bg-red-50 text-red-600 border border-red-200';
         case 'medium':
-            return 'badge-warning';
+            return 'bg-yellow-50 text-yellow-700 border border-yellow-200';
         case 'low':
-            return 'badge-info';
+            return 'bg-gray-100 text-gray-600 border border-gray-300';
         default:
             return 'badge-ghost';
     }
